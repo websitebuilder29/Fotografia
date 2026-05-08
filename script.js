@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 // ============================================
-// 10. PORTFOLIO - SISTEMA DE CARPETAS (CON BOTÓN FLOTANTE)
+// 10. PORTFOLIO - SISTEMA DE CARPETAS (CON BOTÓN FLOTANTE MEJORADO PARA MÓVIL)
 // ============================================
 function initPortfolio() {
     const foldersView = document.getElementById('foldersView');
@@ -294,12 +294,15 @@ function initPortfolio() {
 
     if (!foldersGrid) return;
 
+    // Verificar si es dispositivo móvil
+    const isMobile = window.innerWidth <= 768;
+
     // Crear botón flotante para volver a carpetas (si no existe)
     let floatingBackButton = document.querySelector('.floating-back-btn');
     if (!floatingBackButton) {
         floatingBackButton = document.createElement('button');
         floatingBackButton.className = 'floating-back-btn';
-        floatingBackButton.innerHTML = '<i class="fas fa-arrow-left"></i> <span>Volver a carpetas</span>';
+        floatingBackButton.innerHTML = isMobile ? '<i class="fas fa-arrow-left"></i>' : '<i class="fas fa-arrow-left"></i> <span>Volver a carpetas</span>';
         floatingBackButton.style.cssText = `
             position: fixed;
             bottom: 100px;
@@ -308,16 +311,19 @@ function initPortfolio() {
             background: linear-gradient(135deg, #FF3366, #FF6B35);
             border: none;
             color: white;
-            padding: 12px 20px;
-            border-radius: 50px;
+            padding: ${isMobile ? '14px' : '12px 20px'};
+            border-radius: ${isMobile ? '50%' : '50px'};
             font-weight: 600;
             cursor: pointer;
             display: none;
             align-items: center;
+            justify-content: center;
             gap: 10px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             transition: all 0.3s ease;
             font-family: inherit;
+            width: ${isMobile ? '50px' : 'auto'};
+            height: ${isMobile ? '50px' : 'auto'};
         `;
         document.body.appendChild(floatingBackButton);
 
@@ -326,15 +332,17 @@ function initPortfolio() {
             backToFolders();
         });
 
-        // Hover effect
-        floatingBackButton.addEventListener('mouseenter', () => {
-            floatingBackButton.style.transform = 'scale(1.05)';
-            floatingBackButton.style.boxShadow = '0 0 20px rgba(255,51,102,0.5)';
-        });
-        floatingBackButton.addEventListener('mouseleave', () => {
-            floatingBackButton.style.transform = 'scale(1)';
-            floatingBackButton.style.boxShadow = '0 4px 15px rgba(0,0,0,0.3)';
-        });
+        // Hover effect solo para desktop
+        if (!isMobile) {
+            floatingBackButton.addEventListener('mouseenter', () => {
+                floatingBackButton.style.transform = 'scale(1.05)';
+                floatingBackButton.style.boxShadow = '0 0 20px rgba(255,51,102,0.5)';
+            });
+            floatingBackButton.addEventListener('mouseleave', () => {
+                floatingBackButton.style.transform = 'scale(1)';
+                floatingBackButton.style.boxShadow = '0 4px 15px rgba(0,0,0,0.3)';
+            });
+        }
     }
 
     const folders = [
@@ -601,7 +609,7 @@ function initPortfolio() {
         });
     }
 
-    // Estilos mejorados para el modal
+    // Estilos mejorados para el modal y botones flotantes
     const modalStyles = document.createElement('style');
     modalStyles.textContent = `
         .portfolio-modal {
@@ -740,6 +748,9 @@ function initPortfolio() {
             to { opacity: 1; }
         }
         
+        /* ============================================
+           ESTILOS RESPONSIVE PARA MÓVIL
+        ============================================ */
         @media (max-width: 768px) {
             .portfolio-modal .modal-prev,
             .portfolio-modal .modal-next {
@@ -757,26 +768,31 @@ function initPortfolio() {
             }
             
             .portfolio-modal .modal-info h3 {
-                font-size: 1.1rem;
+                font-size: 1rem;
             }
             
             .portfolio-modal .modal-info p {
-                font-size: 0.8rem;
+                font-size: 0.75rem;
+            }
+            
+            /* Ajustes para el botón flotante de volver */
+            .floating-back-btn {
+                bottom: 80px !important;
+                left: 15px !important;
+                width: 50px !important;
+                height: 50px !important;
+                border-radius: 50% !important;
+                padding: 0 !important;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            }
+            
+            .floating-back-btn i {
+                font-size: 1.3rem;
+                margin: 0;
             }
             
             .floating-back-btn span {
                 display: none;
-            }
-            
-            .floating-back-btn {
-                padding: 12px !important;
-                border-radius: 50% !important;
-                bottom: 80px !important;
-                left: 15px !important;
-            }
-            
-            .floating-back-btn i {
-                margin: 0 !important;
             }
         }
     `;
